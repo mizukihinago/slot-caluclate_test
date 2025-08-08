@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>収支計算表</title>
+    <style>
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-bottom: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 5px;
+        text-align: left;
+      }
+      button {
+        padding: 4px 8px;
+        margin: 2px;
+      }
+      input {
+        width: 95%;
+      }
+      .result-table th,
+      .result-table td {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>入力表</h2>
+
+    <table id="dynamicTable">
+      <thead>
+        <tr id="headerRow">
+          <th>名前</th>
+          <th>再プレイ枚数</th>
+          <th>現金投資額</th>
+          <th>回収枚数</th>
+          <th>レート</th>
+          <th>現金回収</th>
+          <th>人件費</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" /></td>
+          <td><input type="number" /></td>
+          <td><input type="number" /></td>
+          <td><input type="number" /></td>
+          <td><input type="number" step="0.01" /></td>
+          <td><input type="number" /></td>
+          <td><input type="number" /></td>
+          <td>
+            <button type="button" onclick="removeRow(this)">行削除</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 操作ボタン -->
+    <button type="button" onclick="addRow()">行追加</button>
+    <button type="button" onclick="calculateResults()">結果計算</button>
+
+    <!-- 結果表示用テーブル -->
+    <h2>結果表</h2>
+    <table class="result-table" id="resultTable">
+      <thead>
+        <tr>
+          <th>名前</th>
+          <th>実質収支</th>
+          <th>調整金額（表示額を受け取り）</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      function addRow() {
+        const table = document.getElementById('dynamicTable');
+        const headerCells = table.tHead.rows[0].cells.length;
+        const newRow = document.createElement('tr');
+
+        for (let i = 0; i < headerCells - 1; i++) {
+          newRow.innerHTML += `<td><input type="text"></td>`;
+        }
+        newRow.innerHTML += `<td><button type="button" onclick="removeRow(this)">行削除</button></td>`;
+
+        table.tBodies[0].appendChild(newRow);
+      }
+
+      function removeRow(button) {
+        button.closest('tr').remove();
+      }
+
+      function calculateResults() {
+        const rows = document.querySelectorAll('#dynamicTable tbody tr');
+        const resultBody = document.querySelector('#resultTable tbody');
+        resultBody.innerHTML = ''; // 初期化
+
+        let totalNetIncome = 0;
+        let netIncomes = [];
+
+        // 1回目のループ → 実質収支を計算して配列に格納
+        rows.forEach((row) => {
+          const cells = row.querySelectorAll('td input');
+          const name = cells[0].value || '';
+
+          const replay = parseFloat(cells[1].value) || 0; // 再プレイ枚数
+          const investment = parseFloat(cells[2].value) || 0; // 現金投資額
+          const payout = parseFloat(cells[3].value) || 0; // 回収枚数
+          const rate = parseFloat(cells[4].value) || 0; // レート
+          const cashOut = parseFloat(cells[5].value) || 0; // 現金回収
+          const laborCost = parseFloat(cells[6].value) || 0; // 人件費
+
+          let netIncome = 0;
+          if (rate > 0) {
+            netIncome =
+              payout / (rate / 100) +
+              cashOut -
+              (investment + replay / (rate / 100) + laborCost);
+          }
+          totalNetIncome += netIncome;
+          netIncomes.push({ name, netIncome });
+        });
+
+        // 平均実質収支
+        const avgNetIncome =
+          netIncomes.length > 0 ? totalNetIncome / netIncomes.length : 0;
+
+        // 2回目のループ → 調整金額を計算して結果表に表示
+        netIncomes.forEach((data) => {
+          const adjustAmount = avgNetIncome - data.netIncome;
+          const resultRow = document.createElement('tr');
+          resultRow.innerHTML = `
+            <td>${data.name}</td>
+            <td>${data.netIncome.toFixed(2)}</td>
+            <td>${adjustAmount.toFixed(2)}</td>
+        `;
+          resultBody.appendChild(resultRow);
+        });
+      }
+    </script>
+  </body>
+</html>
