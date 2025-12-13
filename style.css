@@ -130,3 +130,66 @@ button[onclick="removeRow(this)"]:hover {
 .zero {
     color: #333;
 }
+/* ======================================= */
+/* モバイル対応用メディアクエリ (画面幅 600px以下) */
+/* ======================================= */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    /* テーブルをモバイルフレンドリーにする */
+    #dynamicTable,
+    #resultTable,
+    #summaryTable {
+        display: block; /* テーブル全体をブロック要素化 */
+        width: 100%;
+        overflow-x: auto; /* 横幅が足りない場合はスクロール可能にする */
+        white-space: nowrap; /* セルの中身が改行されないように */
+    }
+
+    /* 入力表のセル幅を均等に調整 */
+    #dynamicTable th,
+    #dynamicTable td {
+        min-width: 90px; /* セルの最小幅を確保 */
+        max-width: 90px;
+        width: 90px;
+        box-sizing: border-box;
+    }
+    
+    /* 名前だけは幅を少し広く取る */
+    #dynamicTable th:first-child,
+    #dynamicTable td:first-child {
+        min-width: 120px;
+        width: 120px;
+    }
+
+    /* 入力欄の幅を調整 */
+    input[type="text"],
+    input[type="number"] {
+        width: 100%;
+        padding: 6px 3px;
+        font-size: 13px;
+    }
+
+    /* サマリと結果表のセル幅を調整 */
+    .result-table th,
+    .result-table td {
+        min-width: 100px;
+        max-width: 100px;
+        width: 100px;
+        text-align: center;
+        white-space: normal; /* 結果は改行を許可 */
+    }
+
+    /* コントロールボタンの調整 */
+    .control-buttons {
+        display: flex; /* ボタンを横並びに */
+        gap: 10px; /* ボタン間のスペース */
+        margin-bottom: 20px;
+    }
+    .control-buttons button {
+        flex-grow: 1; /* ボタンを均等に引き伸ばす */
+        margin-right: 0;
+    }
+}
