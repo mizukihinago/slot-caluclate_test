@@ -52,12 +52,12 @@ function applyClass(element, value) {
 }
 
 // ===========================================
-// メイン計算処理 (スクロール制御ロジック追加)
+// メイン計算処理 (計算ロジックを復元 + スクロール制御)
 // ===========================================
 
 function calculateResults() {
     
-    // ★★★ 修正点 1: 現在のスクロール位置を記憶する ★★★
+    // ★★★ スクロール制御: 現在のスクロール位置を記憶する ★★★
     const scrollY = window.scrollY || document.documentElement.scrollTop; 
     
     const rows = document.querySelectorAll('#dynamicTable tbody tr');
@@ -84,15 +84,17 @@ function calculateResults() {
         const cashOut = parseFloat(cells[5].value) || 0; // 現金回収
         const laborCost = parseFloat(cells[6].value) || 0; // 人件費
 
-        // 修正：計算ロジック（レートが0でないか確認）
         let netIncome = 0;
+        
+        // ★★★ 修正: ユーザー様の元の計算ロジックを正確に復元 ★★★
         if (rate > 0) {
-            // 現金投資/人件費はマイナス。回収はプラス。
-            // 収支計算ロジック: (回収枚数 * レート) + 現金回収 - (現金投資 + 再プレイ枚数 * レート) - 人件費
-            netIncome = 
-                ((payout * rate) + cashOut) - 
-                ((investment) + (replay * rate) + laborCost);
+            netIncome =
+                payout / (rate / 100) +
+                cashOut -
+                (investment + replay / (rate / 100) + laborCost);
         }
+        // ★★★ 修正ここまで ★★★
+        
         totalNetIncome += netIncome;
         
         // すべての入力データと計算結果を配列に保持
@@ -155,8 +157,7 @@ function calculateResults() {
         });
     });
     
-    // ★★★ 修正点 2: 結果表示直後にスクロール位置を復元 ★★★
-    // DOM操作完了後、非同期処理（fetch）の前に実行
+    // ★★★ スクロール制御: 結果表示直後にスクロール位置を復元 ★★★
     setTimeout(() => {
         window.scrollTo(0, scrollY);
     }, 0); 
@@ -178,7 +179,7 @@ function calculateResults() {
             calculateButton.disabled = true; 
             calculateButton.textContent = '送信中...'; 
         }
-        // ★修正点 3: 初期スクロール位置をGAS連携関数に渡す★
+        // ★★★ スクロール制御: 初期スクロール位置をGAS連携関数に渡す ★★★
         sendDataToGas(combinedDataToSend, calculateButton, scrollY); 
     }
 }
@@ -187,7 +188,7 @@ function calculateResults() {
 // GAS連携処理 (非同期完了後のスクロール制御ロジック追加)
 // ===========================================
 
-// ★修正点 4: initialScrollY 引数を受け取るように変更★
+// ★★★ スクロール制御: initialScrollY 引数を受け取るように変更 ★★★
 function sendDataToGas(combinedData, buttonElement, initialScrollY) { 
     // データをJSON形式に変換
     const dataToSend = combinedData;
@@ -196,7 +197,6 @@ function sendDataToGas(combinedData, buttonElement, initialScrollY) {
         method: 'POST',
         mode: 'cors', 
         headers: {
-            // GAS側の設定に合わせて 'application/json' または 'text/plain' を使用
             'Content-Type': 'text/plain;charset=utf-8', 
         },
         body: JSON.stringify(dataToSend)
@@ -220,8 +220,7 @@ function sendDataToGas(combinedData, buttonElement, initialScrollY) {
             buttonElement.disabled = false;
             buttonElement.textContent = '結果計算とデータ保存'; // UI改善：ボタンテキストを元に戻す
             
-            // ★★★ 修正点 5: 送信完了後のボタン状態リセット後にスクロールを再修正 ★★★
-            // ボタンテキスト変更によるリフロー後にスクロールを元の位置に戻す
+            // ★★★ スクロール制御: 送信完了後のボタン状態リセット後にスクロールを再修正 ★★★
             setTimeout(() => {
                 window.scrollTo(0, initialScrollY);
             }, 0);
@@ -230,8 +229,6 @@ function sendDataToGas(combinedData, buttonElement, initialScrollY) {
 }
 
 function exportToPdf() {
-    // 以前の簡易な window.print() ではなく、PDF出力ライブラリの利用を想定したコメント
-    // PDF出力ライブラリを利用する場合は、index.html にライブラリの読み込みが必要です。
-    alert("PDF出力機能は現在 window.print() を使用しています。より高機能な出力には html2pdf などのライブラリが必要です。");
+    alert("PDF出力機能は現在 window.print() を使用しています。");
     window.print();
 }
