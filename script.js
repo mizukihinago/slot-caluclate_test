@@ -8,7 +8,7 @@ function addRow() {
     const table = document.getElementById('dynamicTable');
     const newRow = document.createElement('tr');
 
-    // 1行目の各セルを再現 (ユーザーの現在の初期値設定を維持)
+    // 1行目の各セルを再現 (初期値設定を維持)
     newRow.innerHTML = `
         <td><input type="text" value="hoge" /></td>
         <td><input type="number" value="0" /></td>
@@ -30,7 +30,7 @@ function addRow() {
 }
 
 function removeRow(button) {
-    // 最終行の削除を防ぐためのチェックを追加
+    // 最終行の削除を防ぐためのチェック
     const tableBody = button.closest('tbody');
     if (tableBody.rows.length > 1) {
         button.closest('tr').remove();
@@ -52,7 +52,7 @@ function applyClass(element, value) {
 }
 
 // ===========================================
-// メイン計算処理 (計算ロジックを復元 + スクロール制御)
+// メイン計算処理 (確認ダイアログ追加 + スクロール制御)
 // ===========================================
 
 function calculateResults() {
@@ -72,32 +72,30 @@ function calculateResults() {
     let totalNetIncome = 0;
     let netIncomes = []; 
 
-    // 1回目のループ → 実質収支と入力データを収集
+    // === 1. 計算と結果データの準備 ===
     rows.forEach((row) => {
         const cells = row.querySelectorAll('td input');
         const name = cells[0].value || '';
 
-        const replay = parseFloat(cells[1].value) || 0; // 再プレイ枚数
-        const investment = parseFloat(cells[2].value) || 0; // 現金投資額
-        const payout = parseFloat(cells[3].value) || 0; // 回収枚数
-        const rate = parseFloat(cells[4].value) || 0; // レート
-        const cashOut = parseFloat(cells[5].value) || 0; // 現金回収
-        const laborCost = parseFloat(cells[6].value) || 0; // 人件費
+        const replay = parseFloat(cells[1].value) || 0;
+        const investment = parseFloat(cells[2].value) || 0;
+        const payout = parseFloat(cells[3].value) || 0;
+        const rate = parseFloat(cells[4].value) || 0;
+        const cashOut = parseFloat(cells[5].value) || 0;
+        const laborCost = parseFloat(cells[6].value) || 0;
 
         let netIncome = 0;
         
-        // ★★★ 修正: ユーザー様の元の計算ロジックを正確に復元 ★★★
+        // ユーザー様の元の計算ロジック
         if (rate > 0) {
             netIncome =
                 payout / (rate / 100) +
                 cashOut -
                 (investment + replay / (rate / 100) + laborCost);
         }
-        // ★★★ 修正ここまで ★★★
         
         totalNetIncome += netIncome;
         
-        // すべての入力データと計算結果を配列に保持
         netIncomes.push({ 
             name, 
             netIncome,
@@ -110,40 +108,32 @@ function calculateResults() {
         });
     });
 
-    // 合計収支と一人当たりの収支を計算
     const avgNetIncome =
         netIncomes.length > 0 ? totalNetIncome / netIncomes.length : 0;
 
-    // 新しいテーブルに結果を表示
+    // === 2. サマリーと結果表の表示 ===
     totalNetIncomeEl.textContent = totalNetIncome.toFixed(2);
     avgNetIncomeEl.textContent = avgNetIncome.toFixed(2);
-    
-    // UI改善：サマリ結果に正負クラスを付与
     applyClass(totalNetIncomeEl, totalNetIncome);
     applyClass(avgNetIncomeEl, avgNetIncome);
 
-
-    // 2回目のループ → 調整金額を計算し、送信用のデータ構造を準備
-    const detailRecordsToSend = []; // 詳細データ（Sheet 1向け）
+    const detailRecordsToSend = [];
     netIncomes.forEach((data) => {
         const adjustAmount = avgNetIncome - data.netIncome;
         const resultRow = document.createElement('tr');
+        
         resultRow.innerHTML = `
             <td>${data.name}</td>
             <td class="result-netincome">${data.netIncome.toFixed(2)}</td>
             <td class="result-adjust">${adjustAmount.toFixed(2)}</td>
         `;
         resultBody.appendChild(resultRow);
-
-        // UI改善：結果表の金額に正負クラスを付与
+        
         const netIncomeCell = resultRow.querySelector('.result-netincome');
         const adjustCell = resultRow.querySelector('.result-adjust');
-        
         applyClass(netIncomeCell, parseFloat(data.netIncome.toFixed(2)));
         applyClass(adjustCell, parseFloat(adjustAmount.toFixed(2)));
 
-
-        // 詳細データ（10項目）を送信用の配列に追加
         detailRecordsToSend.push({
             name: data.name,
             replay: data.replay,
@@ -157,30 +147,40 @@ function calculateResults() {
         });
     });
     
-    // ★★★ スクロール制御: 結果表示直後にスクロール位置を復元 ★★★
+    // スクロール制御: 結果表示直後にスクロール位置を復元
     setTimeout(() => {
         window.scrollTo(0, scrollY);
     }, 0); 
     
-    // サマリーデータ（Sheet 2向け）を準備
-    const summaryDataToSend = {
-        totalNetIncome: totalNetIncome.toFixed(2),
-        avgNetIncome: avgNetIncome.toFixed(2)
-    };
-    
-    // 総合データを送信用のオブジェクトにまとめる
-    const combinedDataToSend = {
-        details: detailRecordsToSend,
-        summary: summaryDataToSend
-    };
-
+    // === 3. データ保存の確認と分岐処理 (追加箇所) ===
     if (detailRecordsToSend.length > 0) {
-        if (calculateButton) {
-            calculateButton.disabled = true; 
-            calculateButton.textContent = '送信中...'; 
+        
+        // ★★★ 修正箇所: confirmダイアログを表示 ★★★
+        const isConfirmed = confirm("計算結果をスプレッドシートに保存しますか？\n（キャンセルした場合、計算結果の表示のみ行われます）");
+
+        if (isConfirmed) {
+            // OKが押された場合（データ保存を実行）
+            const summaryDataToSend = {
+                totalNetIncome: totalNetIncome.toFixed(2),
+                avgNetIncome: avgNetIncome.toFixed(2)
+            };
+            const combinedDataToSend = {
+                details: detailRecordsToSend,
+                summary: summaryDataToSend
+            };
+
+            if (calculateButton) {
+                calculateButton.disabled = true; 
+                calculateButton.textContent = '送信中...'; 
+            }
+            // GAS連携関数にスクロール位置を渡して実行
+            sendDataToGas(combinedDataToSend, calculateButton, scrollY); 
+            
+        } else {
+            // キャンセルが押された場合
+            alert("計算結果の保存はスキップされました。");
+            // 結果表示は完了しており、送信処理は行われない。
         }
-        // ★★★ スクロール制御: 初期スクロール位置をGAS連携関数に渡す ★★★
-        sendDataToGas(combinedDataToSend, calculateButton, scrollY); 
     }
 }
 
@@ -188,9 +188,9 @@ function calculateResults() {
 // GAS連携処理 (非同期完了後のスクロール制御ロジック追加)
 // ===========================================
 
-// ★★★ スクロール制御: initialScrollY 引数を受け取るように変更 ★★★
+// initialScrollY 引数を受け取るように変更
 function sendDataToGas(combinedData, buttonElement, initialScrollY) { 
-    // データをJSON形式に変換
+    
     const dataToSend = combinedData;
 
     fetch(GAS_URL, {
@@ -218,9 +218,9 @@ function sendDataToGas(combinedData, buttonElement, initialScrollY) {
     .finally(() => { 
         if (buttonElement) {
             buttonElement.disabled = false;
-            buttonElement.textContent = '結果計算とデータ保存'; // UI改善：ボタンテキストを元に戻す
+            buttonElement.textContent = '結果計算とデータ保存'; // ボタンテキストを元に戻す
             
-            // ★★★ スクロール制御: 送信完了後のボタン状態リセット後にスクロールを再修正 ★★★
+            // スクロール制御: 送信完了後のボタン状態リセット後にスクロールを再修正
             setTimeout(() => {
                 window.scrollTo(0, initialScrollY);
             }, 0);
