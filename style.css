@@ -138,25 +138,26 @@ button[onclick="removeRow(this)"]:hover {
         padding: 10px;
     }
 
-    /* テーブルの共通設定 */
+    /* テーブルの共通設定 (修正点: #summaryTableをリストから除外) */
     #dynamicTable,
-    #resultTable,
-    #summaryTable {
+    #resultTable { 
         display: block;
         width: 100%;
-        overflow-x: auto; 
+        overflow-x: auto; /* 入力表と結果表は横スクロールを許可 */
     }
     
     #summaryTable {
-        overflow-x: hidden; /* サマリー表は横スクロールを不要にする */
-        table-layout: fixed; /* テーブル幅を固定し、余白をなくす */
+        display: block; /* ブロック化は維持 */
+        width: 100%;
+        overflow-x: hidden; /* 横スクロールを禁止 */
+        table-layout: fixed; /* テーブル幅を固定 */
     }
     
     /* サマリー表のセル幅を50%に強制 */
     #summaryTable th,
     #summaryTable td {
-        width: 50%; 
-        min-width: 0; /* min-width設定をリセット */
+        width: 50%; /* 2列で画面幅を均等に分割 */
+        min-width: 0; 
         max-width: none;
         padding: 8px 5px;
         text-align: center;
@@ -182,7 +183,7 @@ button[onclick="removeRow(this)"]:hover {
         max-width: 110px;
     }
 
-    /* 2列目: 再プレイ枚数 (テキストが長いため幅を広げる) */
+    /* 2列目: 再プレイ枚数 (幅調整) */
     #dynamicTable th:nth-child(2),
     #dynamicTable td:nth-child(2) {
         min-width: 130px; 
@@ -190,7 +191,7 @@ button[onclick="removeRow(this)"]:hover {
         max-width: 130px;
     }
 
-    /* 3列目: 現金投資額 (テキストが長いため幅を広げる) */
+    /* 3列目: 現金投資額 (幅調整) */
     #dynamicTable th:nth-child(3),
     #dynamicTable td:nth-child(3) {
         min-width: 130px;
@@ -205,11 +206,20 @@ button[onclick="removeRow(this)"]:hover {
         max-width: 60px;
         padding: 3px;
     }
-
-    /* 結果表（#resultTable）のスタイルは維持 */
-    .result-table th,
-    .result-table td {
-        /* #summaryTableで上書きされないよう、#resultTableのルールは維持 */
+    
+    /* 結果表（#resultTable）のスタイル調整 */
+    /* 3列あるため、幅を均等に割り振る設定を追加 */
+    #resultTable {
+        table-layout: fixed; 
+    }
+    #resultTable th,
+    #resultTable td {
+        width: 33.33%; 
+        min-width: 0;
+        max-width: none;
+        padding: 8px 5px;
+        text-align: center;
+        white-space: normal;
     }
     
     /* コントロールボタンの調整 */
