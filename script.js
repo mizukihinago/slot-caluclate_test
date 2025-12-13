@@ -1,4 +1,3 @@
-// 【重要】
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvjZhImY0-Hi8srVqw/exec";
 
 function addRow() {
@@ -35,9 +34,10 @@ function calculateResults() {
   const calculateButton = document.querySelector('button[onclick="calculateResults()"]'); 
 
   let totalNetIncome = 0;
-  let netIncomes = [];
+  // netIncomesにすべての入力値と実質収支を一時的に格納
+  let netIncomes = []; 
 
-  // 1回目のループ → 実質収支を計算して配列に格納
+  // 1回目のループ → 実質収支と入力データを収集
   rows.forEach((row) => {
     const cells = row.querySelectorAll('td input');
     const name = cells[0].value || '';
@@ -58,7 +58,18 @@ function calculateResults() {
         (investment + replay / (rate / 100) + laborCost);
     }
     totalNetIncome += netIncome;
-    netIncomes.push({ name, netIncome });
+    
+    // すべての入力データと計算結果を配列に保持
+    netIncomes.push({ 
+        name, 
+        netIncome,
+        replay, 
+        investment, 
+        payout, 
+        rate, 
+        cashOut, 
+        laborCost
+    });
   });
 
   // 合計収支と一人当たりの収支を計算
@@ -69,8 +80,8 @@ function calculateResults() {
   totalNetIncomeEl.textContent = totalNetIncome.toFixed(2);
   avgNetIncomeEl.textContent = avgNetIncome.toFixed(2);
 
-  // 2回目のループ → 調整金額を計算して結果表に表示
-  const recordsToSend = []; // GASに送信するデータを格納する配列
+  // 2回目のループ → 調整金額を計算し、送信用のデータ構造を準備
+  const detailRecordsToSend = []; // 詳細データ（Sheet 1向け）
   netIncomes.forEach((data) => {
     const adjustAmount = avgNetIncome - data.netIncome;
     const resultRow = document.createElement('tr');
@@ -81,30 +92,46 @@ function calculateResults() {
     `;
     resultBody.appendChild(resultRow);
 
-    // データを送信用の配列に追加
-    recordsToSend.push({
+    // 詳細データ（10項目）を送信用の配列に追加
+    detailRecordsToSend.push({
       name: data.name,
+      replay: data.replay,
+      investment: data.investment,
+      payout: data.payout,
+      rate: data.rate,
+      cashOut: data.cashOut,
+      laborCost: data.laborCost,
       netIncome: data.netIncome.toFixed(2),
       adjustAmount: adjustAmount.toFixed(2)
     });
   });
   
-  if (recordsToSend.length > 0) {
+  // サマリーデータ（Sheet 2向け）を準備
+  const summaryDataToSend = {
+      totalNetIncome: totalNetIncome.toFixed(2),
+      avgNetIncome: avgNetIncome.toFixed(2)
+  };
+  
+  // 総合データを送信用のオブジェクトにまとめる
+  const combinedDataToSend = {
+      details: detailRecordsToSend,
+      summary: summaryDataToSend
+  };
+
+  if (detailRecordsToSend.length > 0) {
       if (calculateButton) {
           calculateButton.disabled = true; 
           calculateButton.textContent = '送信中...'; 
       }
-      sendDataToGas(recordsToSend, calculateButton); 
+      // 修正：結合したオブジェクトを送信
+      sendDataToGas(combinedDataToSend, calculateButton); 
   }
 }
 
 // ボタン要素を引数として受け取るように変更
-function sendDataToGas(records, buttonElement) { 
+function sendDataToGas(combinedData, buttonElement) { 
     // データをJSON形式に変換
-    const dataToSend = {
-        records: records,
-        timestamp: new Date().toISOString()
-    };
+    const dataToSend = combinedData;
 
     fetch(GAS_URL, {
         method: 'POST',
