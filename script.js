@@ -1,4 +1,4 @@
-const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvjZhImY0-Hi8srVqw/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvzZhImY0-Hi8srVqw/exec";
 
 function addRow() {
   const table = document.getElementById('dynamicTable');
@@ -17,10 +17,28 @@ function addRow() {
   `;
 
   table.tBodies[0].appendChild(newRow);
+  
+  // ★UI改善：新しく追加された行の最初の入力欄にフォーカスを当てる
+  const firstInput = newRow.querySelector('input');
+  if (firstInput) {
+      firstInput.focus();
+  }
 }
 
 function removeRow(button) {
   button.closest('tr').remove();
+}
+
+// ★UI改善：金額の正負によってCSSクラスを付与するヘルパー関数
+function applyClass(element, value) {
+    element.classList.remove('positive', 'negative', 'zero');
+    if (value > 0) {
+        element.classList.add('positive');
+    } else if (value < 0) {
+        element.classList.add('negative');
+    } else {
+        element.classList.add('zero');
+    }
 }
 
 function calculateResults() {
@@ -34,7 +52,6 @@ function calculateResults() {
   const calculateButton = document.querySelector('button[onclick="calculateResults()"]'); 
 
   let totalNetIncome = 0;
-  // netIncomesにすべての入力値と実質収支を一時的に格納
   let netIncomes = []; 
 
   // 1回目のループ → 実質収支と入力データを収集
@@ -79,6 +96,11 @@ function calculateResults() {
   // 新しいテーブルに結果を表示
   totalNetIncomeEl.textContent = totalNetIncome.toFixed(2);
   avgNetIncomeEl.textContent = avgNetIncome.toFixed(2);
+  
+  // ★UI改善：サマリ結果に正負クラスを付与
+  applyClass(totalNetIncomeEl, totalNetIncome);
+  applyClass(avgNetIncomeEl, avgNetIncome);
+
 
   // 2回目のループ → 調整金額を計算し、送信用のデータ構造を準備
   const detailRecordsToSend = []; // 詳細データ（Sheet 1向け）
@@ -87,10 +109,18 @@ function calculateResults() {
     const resultRow = document.createElement('tr');
     resultRow.innerHTML = `
       <td>${data.name}</td>
-      <td>${data.netIncome.toFixed(2)}</td>
-      <td>${adjustAmount.toFixed(2)}</td>
+      <td class="result-netincome">${data.netIncome.toFixed(2)}</td>
+      <td class="result-adjust">${adjustAmount.toFixed(2)}</td>
     `;
     resultBody.appendChild(resultRow);
+
+    // ★UI改善：結果表の金額に正負クラスを付与
+    const netIncomeCell = resultRow.querySelector('.result-netincome');
+    const adjustCell = resultRow.querySelector('.result-adjust');
+    
+    applyClass(netIncomeCell, parseFloat(data.netIncome.toFixed(2)));
+    applyClass(adjustCell, parseFloat(adjustAmount.toFixed(2)));
+
 
     // 詳細データ（10項目）を送信用の配列に追加
     detailRecordsToSend.push({
@@ -123,7 +153,7 @@ function calculateResults() {
           calculateButton.disabled = true; 
           calculateButton.textContent = '送信中...'; 
       }
-      // 修正：結合したオブジェクトを送信
+      // 修正：結合したオブジェクトを送信（二重送信防止機能込み）
       sendDataToGas(combinedDataToSend, calculateButton); 
   }
 }
@@ -158,7 +188,7 @@ function sendDataToGas(combinedData, buttonElement) {
     .finally(() => { 
         if (buttonElement) {
             buttonElement.disabled = false;
-            buttonElement.textContent = '結果計算';
+            buttonElement.textContent = '結果計算とデータ保存'; // ★UI改善：ボタンテキストを元に戻す
         }
     });
 }
