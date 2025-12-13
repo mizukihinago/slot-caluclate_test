@@ -6,10 +6,10 @@ function addRow() {
 
   // 1行目の各セルを再現
   newRow.innerHTML = `
-    <td><input type="text" /></td>
+    <td><input type="text" value="hoge" /></td>
     <td><input type="number" value="0" /></td>
-    <td><input type="number" value="0" /></td>
-    <td><input type="number" value="0" /></td>
+    <td><input type="number" value="10000" /></td>
+    <td><input type="number" value="1000" /></td>
     <td><input type="number" step="0.01" value="5.0"/></td>
     <td><input type="number" value="0" /></td>
     <td><input type="number" value="0" /></td>
