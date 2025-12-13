@@ -1,22 +1,132 @@
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 20px;
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #f4f7f6;
 }
+
+h2 {
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 5px;
+    margin-top: 30px;
+    color: #333;
+}
+
+/* テーブルの共通スタイル */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 20px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 th,
 td {
-  border: 1px solid #ccc;
-  padding: 5px;
-  text-align: left;
+    border: 1px solid #ddd;
+    padding: 8px 10px;
+    text-align: left;
 }
+
+/* 入力表のヘッダーのスタイル */
+#dynamicTable th {
+    background-color: #e9ecef;
+    color: #333;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* 重要な入力項目（金額、レート）のヘッダーを強調 */
+#dynamicTable th:nth-child(3), /* 現金投資額 */
+#dynamicTable th:nth-child(4), /* 回収枚数 */
+#dynamicTable th:nth-child(5), /* レート */
+#dynamicTable th:nth-child(6)  /* 現金回収 */
+ {
+    background-color: #d1ecf1; /* 薄い青 */
+}
+
+/* 入力欄のスタイル */
+input[type="text"],
+input[type="number"] {
+    width: 95%;
+    padding: 4px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 14px;
+    text-align: right; /* 数値は右寄せ */
+}
+input[type="text"] {
+    text-align: left; /* 名前は左寄せ */
+}
+
+/* 操作ボタンのコンテナ */
+.control-buttons {
+    margin-bottom: 20px;
+}
+
+/* 全体のボタンのスタイル */
 button {
-  padding: 4px 8px;
-  margin: 2px;
+    padding: 8px 15px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
 }
-input {
-  width: 95%;
+
+/* 行追加ボタン */
+button[onclick="addRow()"] {
+    background-color: #28a745;
+    color: white;
+}
+button[onclick="addRow()"]:hover {
+    background-color: #218838;
+}
+
+/* 結果計算ボタン */
+button[onclick="calculateResults()"] {
+    background-color: #007bff;
+    color: white;
+}
+button[onclick="calculateResults()"]:hover {
+    background-color: #0056b3;
+}
+
+/* 行削除ボタン */
+button[onclick="removeRow(this)"] {
+    background-color: #dc3545;
+    color: white;
+    padding: 4px 8px; /* 小さくする */
+}
+button[onclick="removeRow(this)"]:hover {
+    background-color: #c82333;
+}
+
+/* 結果表示テーブルのスタイル */
+.result-table {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 .result-table th,
 .result-table td {
-  text-align: center;
+    text-align: center;
+    font-weight: bold;
+}
+.result-table th {
+    background-color: #343a40; /* 濃い色 */
+    color: white;
+}
+#summaryTable td {
+    background-color: #fff3cd; /* サマリーを黄色で強調 */
+}
+
+/* 金額の正負による色の強調 */
+.positive {
+    color: green;
+    font-weight: bold;
+}
+.negative {
+    color: red;
+    font-weight: bold;
+}
+.zero {
+    color: #333;
 }
