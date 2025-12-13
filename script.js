@@ -77,7 +77,7 @@ function calculateResults() {
       <td>${adjustAmount.toFixed(2)}</td>
     `;
     resultBody.appendChild(resultRow);
-    
+
     // データを送信用の配列に追加
     recordsToSend.push({
         name: data.name,
@@ -96,7 +96,7 @@ function sendDataToGas(records) {
         records: records,
         timestamp: new Date().toISOString()
     };
-    
+
     fetch(GAS_URL, {
         method: 'POST',
         mode: 'cors', // CORSを有効にする
@@ -121,7 +121,7 @@ function sendDataToGas(records) {
         alert("データの送信中にエラーが発生しました。");
     });
 }
-                     
+
 function exportToPdf() {
   window.print();
 }
