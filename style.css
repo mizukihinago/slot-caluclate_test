@@ -130,6 +130,7 @@ button[onclick="removeRow(this)"]:hover {
 .zero {
     color: #333;
 }
+
 /* ======================================= */
 /* モバイル対応用メディアクエリ (画面幅 600px以下) */
 /* ======================================= */
@@ -138,19 +139,20 @@ button[onclick="removeRow(this)"]:hover {
         padding: 10px;
     }
 
-    /* テーブルの共通設定 (修正点: #summaryTableをリストから除外) */
+    /* テーブルの共通設定 (入力表と結果表のみ) */
     #dynamicTable,
     #resultTable { 
         display: block;
         width: 100%;
-        overflow-x: auto; /* 入力表と結果表は横スクロールを許可 */
+        overflow-x: auto;
     }
-    
+
     #summaryTable {
-        display: block; /* ブロック化は維持 */
+        /* display: block; は解除（テーブルとして振る舞わせる）*/
         width: 100%;
-        overflow-x: hidden; /* 横スクロールを禁止 */
-        table-layout: fixed; /* テーブル幅を固定 */
+        margin-bottom: 20px; /* PC設定を維持 */
+        table-layout: fixed; /* 幅計算を固定 */
+        overflow-x: hidden;
     }
     
     /* サマリー表のセル幅を50%に強制 */
@@ -208,7 +210,6 @@ button[onclick="removeRow(this)"]:hover {
     }
     
     /* 結果表（#resultTable）のスタイル調整 */
-    /* 3列あるため、幅を均等に割り振る設定を追加 */
     #resultTable {
         table-layout: fixed; 
     }
