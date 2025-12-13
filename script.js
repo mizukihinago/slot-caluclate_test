@@ -1,4 +1,4 @@
-const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvzZhImY0-Hi8srVqw/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvjZhImY0-Hi8srVqw/exec";
 
 function addRow() {
   const table = document.getElementById('dynamicTable');
