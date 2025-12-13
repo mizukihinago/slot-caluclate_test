@@ -1,97 +1,99 @@
 <!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>収支計算表</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <h2>入力表</h2>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+    <h1>収支計算表</h1>
+
+    <h2>入力表</h2>
     <table id="dynamicTable">
-      <thead>
-        <tr id="headerRow">
-          <th>名前</th>
-          <th>再プレイ枚数</th>
-          <th>現金投資額</th>
-          <th>回収枚数</th>
-          <th>レート</th>
-          <th>現金回収</th>
-          <th>人件費</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><input type="text" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" step="0.01" value="5.0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td>
-            <button type="button" onclick="removeRow(this)">行削除</button>
-          </td>
-        </tr>
-        <tr>
-          <td><input type="text" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" step="0.01" value="5.0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td>
-            <button type="button" onclick="removeRow(this)">行削除</button>
-          </td>
-        </tr>
-        <tr>
-          <td><input type="text" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" step="0.01" value="5.0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td><input type="number" value="0" /></td>
-          <td>
-            <button type="button" onclick="removeRow(this)">行削除</button>
-          </td>
-        </tr>
-      </tbody>
+        <thead>
+            <tr>
+                <th>名前</th>
+                <th>再プレイ枚数</th>
+                <th>現金投資額</th>
+                <th>回収枚数</th>
+                <th>レート</th>
+                <th>現金回収</th>
+                <th>人件費</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="text" value="hoge1" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="10000" /></td>
+                <td><input type="number" value="1000" /></td>
+                <td><input type="number" step="0.01" value="5.0"/></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><button type="button" onclick="removeRow(this)">行削除</button></td>
+            </tr>
+            <tr>
+                <td><input type="text" value="hoge2" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="20000" /></td>
+                <td><input type="number" value="5000" /></td>
+                <td><input type="number" step="0.01" value="5.0"/></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><button type="button" onclick="removeRow(this)">行削除</button></td>
+            </tr>
+            <tr>
+                <td><input type="text" value="hoge3" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="15000" /></td>
+                <td><input type="number" value="3000" /></td>
+                <td><input type="number" step="0.01" value="5.0"/></td>
+                <td><input type="number" value="0" /></td>
+                <td><input type="number" value="0" /></td>
+                <td><button type="button" onclick="removeRow(this)">行削除</button></td>
+            </tr>
+        </tbody>
     </table>
 
-    <button type="button" onclick="addRow()">行追加</button>
-    <button type="button" onclick="calculateResults()">結果計算</button>
+    <div class="control-buttons">
+      <button type="button" onclick="addRow()">行追加</button>
+      <button type="button" onclick="calculateResults()">結果計算とデータ保存</button>
+    </div>
 
     <h2>サマリ</h2>
-    <table class="result-table" id="summaryTable">
-      <thead>
-        <tr>
-          <th>合計収支</th>
-          <th>一人当たりの収支</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td id="totalNetIncome">0</td>
-          <td id="avgNetIncome">0</td>
-        </tr>
-      </tbody>
+    <table id="summaryTable" class="result-table">
+        <thead>
+            <tr>
+                <th>合計収支</th>
+                <th>一人当たりの収支</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td id="totalNetIncome">0.00</td>
+                <td id="avgNetIncome">0.00</td>
+            </tr>
+        </tbody>
     </table>
+
     <h2>結果表</h2>
-    <table class="result-table" id="resultTable">
-      <thead>
-        <tr>
-          <th>名前</th>
-          <th>実質収支</th>
-          <th>調整金額（表示額を受け取り）</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
+    <table id="resultTable" class="result-table">
+        <thead>
+            <tr>
+                <th>名前</th>
+                <th>実質収支</th>
+                <th>調整金額 (表示額を受け取り)</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
     </table>
+
     <button type="button" onclick="exportToPdf()">PDFとして出力</button>
 
     <script src="script.js"></script>
-  </body>
+</body>
 </html>
