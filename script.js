@@ -1,3 +1,4 @@
+// 【重要】
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvjZhImY0-Hi8srVqw/exec";
 
 function addRow() {
@@ -30,6 +31,8 @@ function calculateResults() {
 
   const totalNetIncomeEl = document.getElementById('totalNetIncome');
   const avgNetIncomeEl = document.getElementById('avgNetIncome');
+  
+  const calculateButton = document.querySelector('button[onclick="calculateResults()"]'); 
 
   let totalNetIncome = 0;
   let netIncomes = [];
@@ -80,17 +83,23 @@ function calculateResults() {
 
     // データを送信用の配列に追加
     recordsToSend.push({
-        name: data.name,
-        netIncome: data.netIncome.toFixed(2), // 2桁に丸めて送信
-        adjustAmount: adjustAmount.toFixed(2)
+      name: data.name,
+      netIncome: data.netIncome.toFixed(2),
+      adjustAmount: adjustAmount.toFixed(2)
     });
-    if (recordsToSend.length > 0) {
-      sendDataToGas(recordsToSend);
-    }
-  })
+  });
+  
+  if (recordsToSend.length > 0) {
+      if (calculateButton) {
+          calculateButton.disabled = true; 
+          calculateButton.textContent = '送信中...'; 
+      }
+      sendDataToGas(recordsToSend, calculateButton); 
+  }
 }
 
-function sendDataToGas(records) {
+// ボタン要素を引数として受け取るように変更
+function sendDataToGas(records, buttonElement) { 
     // データをJSON形式に変換
     const dataToSend = {
         records: records,
@@ -99,11 +108,10 @@ function sendDataToGas(records) {
 
     fetch(GAS_URL, {
         method: 'POST',
-        mode: 'cors', // CORSを有効にする
+        mode: 'cors', 
         headers: {
-            'Content-Type': 'text/plain;charset=utf-8', // GASの仕様に合わせて text/plain
+            'Content-Type': 'text/plain;charset=utf-8', 
         },
-        // JSON文字列を送信
         body: JSON.stringify(dataToSend)
     })
     .then(response => response.json())
@@ -119,6 +127,12 @@ function sendDataToGas(records) {
     .catch(error => {
         console.error("通信エラー:", error);
         alert("データの送信中にエラーが発生しました。");
+    })
+    .finally(() => { 
+        if (buttonElement) {
+            buttonElement.disabled = false;
+            buttonElement.textContent = '結果計算';
+        }
     });
 }
 
