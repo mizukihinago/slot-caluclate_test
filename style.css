@@ -138,58 +138,73 @@ button[onclick="removeRow(this)"]:hover {
         padding: 10px;
     }
 
-    /* テーブルをモバイルフレンドリーにする */
+    /* テーブルの共通設定 */
     #dynamicTable,
     #resultTable,
     #summaryTable {
-        display: block; /* テーブル全体をブロック要素化 */
+        display: block;
         width: 100%;
         overflow-x: auto; /* 横幅が足りない場合はスクロール可能にする */
+        /* ★修正：white-space: nowrap; は一旦外し、セル内で制御します */
+    }
+    
+    /* セル（th, td）の基本スタイルをモバイル用に調整 */
+    #dynamicTable th,
+    #dynamicTable td {
+        padding: 5px 3px; /* ★修正：パディングを狭くして内容にスペースを割く */
+        min-width: 90px;
+        width: 90px;
+        max-width: 90px;
+        box-sizing: border-box;
         white-space: nowrap; /* セルの中身が改行されないように */
     }
 
-    /* 入力表のセル幅を均等に調整 */
-    #dynamicTable th,
-    #dynamicTable td {
-        min-width: 90px; /* セルの最小幅を確保 */
-        max-width: 90px;
-        width: 90px;
-        box-sizing: border-box;
-    }
-    
-    /* 名前だけは幅を少し広く取る */
+    /* 名前列の幅調整 */
     #dynamicTable th:first-child,
     #dynamicTable td:first-child {
-        min-width: 120px;
-        width: 120px;
+        min-width: 110px; /* ★修正：少しだけ広く */
+        width: 110px;
+        max-width: 110px;
     }
 
-    /* 入力欄の幅を調整 */
+    /* 入力欄のスタイル */
     input[type="text"],
     input[type="number"] {
-        width: 100%;
+        width: 100%; /* セル幅いっぱいに広げる */
         padding: 6px 3px;
         font-size: 13px;
+        min-width: 80px; /* ★追加：入力欄の最小幅を確保 */
+    }
+    
+    /* 操作ボタンのセルの設定 */
+    #dynamicTable td:last-child {
+        min-width: 60px;
+        width: 60px;
+        max-width: 60px;
+        padding: 3px;
     }
 
-    /* サマリと結果表のセル幅を調整 */
+
+    /* サマリと結果表のセル幅を調整（横スクロールなしで収まる可能性が高い表） */
     .result-table th,
     .result-table td {
         min-width: 100px;
-        max-width: 100px;
-        width: 100px;
+        max-width: none; /* ★修正：PC設定を引きずらないように解除 */
+        width: auto;
+        padding: 8px 5px;
         text-align: center;
         white-space: normal; /* 結果は改行を許可 */
     }
-
+    
     /* コントロールボタンの調整 */
     .control-buttons {
-        display: flex; /* ボタンを横並びに */
-        gap: 10px; /* ボタン間のスペース */
+        display: flex;
+        gap: 10px;
         margin-bottom: 20px;
     }
     .control-buttons button {
-        flex-grow: 1; /* ボタンを均等に引き伸ばす */
+        flex-grow: 1;
         margin-right: 0;
+        font-size: 14px;
     }
 }
