@@ -144,28 +144,29 @@ button[onclick="removeRow(this)"]:hover {
     #resultTable { 
         display: block;
         width: 100%;
-        overflow-x: auto;
+        overflow-x: auto; 
     }
 
     #summaryTable {
-        /* display: block; は解除（テーブルとして振る舞わせる）*/
-        width: 100%;
-        margin-bottom: 20px; /* PC設定を維持 */
-        table-layout: fixed; /* 幅計算を固定 */
+        width: calc(100% + 20px); /* 100%に左右の10pxパディング分(計20px)を加算 */
+        margin-left: -10px;      /* 左側の10pxパディングを打ち消す */
+        margin-right: -10px;     /* 右側の10pxパディングを打ち消す */
+        margin-bottom: 20px;
+        table-layout: fixed;
         overflow-x: hidden;
     }
     
     /* サマリー表のセル幅を50%に強制 */
     #summaryTable th,
     #summaryTable td {
-        width: 50%; /* 2列で画面幅を均等に分割 */
+        width: 50%; 
         min-width: 0; 
         max-width: none;
         padding: 8px 5px;
         text-align: center;
         white-space: normal;
     }
-    
+        
     /* 入力表のセル（th, td）の基本スタイル */
     #dynamicTable th,
     #dynamicTable td {
