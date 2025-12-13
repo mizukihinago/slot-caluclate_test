@@ -1,3 +1,5 @@
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyv9J3tUBKKR_KarxSYVfQLfNPgGH6bwOlYq8ERKxFw0pNJeYp9SvjZhImY0-Hi8srVqw/exec";
+
 function addRow() {
   const table = document.getElementById('dynamicTable');
   const newRow = document.createElement('tr');
@@ -65,6 +67,7 @@ function calculateResults() {
   avgNetIncomeEl.textContent = avgNetIncome.toFixed(2);
 
   // 2回目のループ → 調整金額を計算して結果表に表示
+  const recordsToSend = []; // GASに送信するデータを格納する配列
   netIncomes.forEach((data) => {
     const adjustAmount = avgNetIncome - data.netIncome;
     const resultRow = document.createElement('tr');
@@ -74,9 +77,51 @@ function calculateResults() {
       <td>${adjustAmount.toFixed(2)}</td>
     `;
     resultBody.appendChild(resultRow);
-  });
+    
+    // データを送信用の配列に追加
+    recordsToSend.push({
+        name: data.name,
+        netIncome: data.netIncome.toFixed(2), // 2桁に丸めて送信
+        adjustAmount: adjustAmount.toFixed(2)
+    });
+    if (recordsToSend.length > 0) {
+      sendDataToGas(recordsToSend);
+    }
+  })
 }
 
+function sendDataToGas(records) {
+    // データをJSON形式に変換
+    const dataToSend = {
+        records: records,
+        timestamp: new Date().toISOString()
+    };
+    
+    fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'cors', // CORSを有効にする
+        headers: {
+            'Content-Type': 'text/plain;charset=utf-8', // GASの仕様に合わせて text/plain
+        },
+        // JSON文字列を送信
+        body: JSON.stringify(dataToSend)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.status === 'success') {
+            console.log("GASへのデータ送信に成功しました:", result);
+            alert(`計算結果 ${result.count}件をスプレッドシートに保存しました！`);
+        } else {
+            console.error("GASでの処理に失敗しました:", result.message);
+            alert("データの保存に失敗しました: " + result.message);
+        }
+    })
+    .catch(error => {
+        console.error("通信エラー:", error);
+        alert("データの送信中にエラーが発生しました。");
+    });
+}
+                     
 function exportToPdf() {
   window.print();
 }
