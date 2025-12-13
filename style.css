@@ -166,6 +166,35 @@ button[onclick="removeRow(this)"]:hover {
         width: 110px;
         max-width: 110px;
     }
+    
+    /* 2列目: 再プレイ枚数 (テキストが長いため幅を広げる) */
+    #dynamicTable th:nth-child(2),
+    #dynamicTable td:nth-child(2) {
+        min-width: 130px; 
+        width: 130px;
+        max-width: 130px;
+    }
+
+    /* 3列目: 現金投資額 (テキストが長いため幅を広げる) */
+    #dynamicTable th:nth-child(3),
+    #dynamicTable td:nth-child(3) {
+        min-width: 130px;
+        width: 130px;
+        max-width: 130px;
+    }
+
+    /* 4列目: 回収枚数 (標準の幅を維持) */
+    /* 5列目: レート (標準の幅を維持) */
+    /* 6列目: 現金回収 (標準の幅を維持) */
+    /* 7列目: 人件費 (標準の幅を維持) */
+
+    /* 8列目: 操作ボタンのセルの設定 (幅は狭く) */
+    #dynamicTable td:last-child {
+        min-width: 60px;
+        width: 60px;
+        max-width: 60px;
+        padding: 3px;
+    }
 
     /* 入力欄のスタイル */
     input[type="text"],
